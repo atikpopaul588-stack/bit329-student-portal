@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Grade Notifications - BIT 329 Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+    .badge { background: #f59e0b; color: #111827; padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: bold; }
+    li { padding: 0.75rem; border-bottom: 1px solid #e5e7eb; cursor: pointer; }
+    .unread { font-weight: bold; background: #eff6ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Notifications <span class="badge" id="unread-count">0</span></h2>
+    <ul id="notif-list"></ul>
+  </div>
+
+  <script>
+    let notifications = JSON.parse(localStorage.getItem("grade_notifications")) || [
+      { message: "New grade posted for BIT 329: 85/100", read: false },
+      { message: "New grade posted for BIT 311: 74/100", read: true }
+    ];
+
+    function renderNotifications() {
+      const unread = notifications.filter(n => !n.read).length;
+      document.getElementById("unread-count").textContent = unread;
+      const list = document.getElementById("notif-list");
+      list.innerHTML = "";
+
+      notifications.forEach((n, i) => {
+        const li = document.createElement("li");
+        li.className = n.read ? "" : "unread";
+        li.textContent = `${n.message} — ${n.read ? "Read" : "Click to mark read"}`;
+        li.onclick = () => {
+          notifications[i].read = true;
+          localStorage.setItem("grade_notifications", JSON.stringify(notifications));
+          renderNotifications();
+        };
+        list.appendChild(li);
+      });
+    }
+    renderNotifications();
+  </script>
+</body>
+      </html>
