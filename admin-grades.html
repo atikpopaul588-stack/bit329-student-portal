@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Grade Entry - BIT 329 Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+    input, select, button { width: 100%; padding: 0.7rem; margin: 0.5rem 0; border-radius: 6px; border: 1px solid #d1d5db; box-sizing: border-box; }
+    button { background: #1e3a8a; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    .msg { font-weight: bold; color: #166534; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Admin: Enter Student Grade</h2>
+    <form onsubmit="saveGrade(event)">
+      <input type="text" id="student-id" placeholder="Student Index Number (e.g., 05220001)" required />
+      <select id="course-code">
+        <option value="BIT 329">BIT 329 - Agile Software Engineering</option>
+        <option value="BIT 311">BIT 311 - Database Management Systems</option>
+        <option value="BIT 315">BIT 315 - Computer Networks</option>
+      </select>
+      <input type="number" id="score" min="0" max="100" placeholder="Numeric Score (0 - 100)" required />
+      <button type="submit">Submit Grade</button>
+    </form>
+    <p id="msg" class="msg"></p>
+  </div>
+
+  <script>
+    function saveGrade(e) {
+      e.preventDefault();
+      const index = document.getElementById("student-id").value.trim();
+      const course = document.getElementById("course-code").value;
+      const score = Number(document.getElementById("score").value);
+
+      if (score < 0 || score > 100) {
+        document.getElementById("msg").textContent = "Error: Score must be between 0 and 100.";
+        return;
+      }
+
+      const notifications = JSON.parse(localStorage.getItem("grade_notifications")) || [];
+      notifications.unshift({ student: index, message: `New grade posted for ${course}: ${score}/100`, read: false });
+      localStorage.setItem("grade_notifications", JSON.stringify(notifications));
+
+      document.getElementById("msg").textContent = `Grade (${score}) saved for ${index} in ${course}!`;
+      e.target.reset();
+    }
+  </script>
+</body>
+                                                                       </html>
