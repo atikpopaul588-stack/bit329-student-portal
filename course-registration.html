@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Course Registration - BIT 329 Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; padding: 2rem; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); max-width: 700px; margin: auto; }
+    button { background: #2563eb; color: #fff; border: none; padding: 0.45rem 0.9rem; border-radius: 5px; cursor: pointer; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 0.7rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    .msg { color: #1d4ed8; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Register for Courses (Max 18 Credits)</h2>
+    <p><strong>Registered Credits:</strong> <span id="credits">0</span> / 18</p>
+    <table>
+      <thead><tr><th>Code</th><th>Title</th><th>Credits</th><th>Action</th></tr></thead>
+      <tbody id="courses"></tbody>
+    </table>
+    <p id="msg" class="msg"></p>
+  </div>
+
+  <script>
+    const catalog = [
+      { code: "BIT 329", title: "Agile Software Engineering", credits: 3 },
+      { code: "BIT 311", title: "Database Management Systems", credits: 3 },
+      { code: "BIT 315", title: "Computer Networks", credits: 3 },
+      { code: "BIT 321", title: "Web Application Development", credits: 3 }
+    ];
+    let registered = JSON.parse(localStorage.getItem("student_courses")) || [];
+
+    function render() {
+      const total = registered.reduce((s, c) => s + c.credits, 0);
+      document.getElementById("credits").textContent = total;
+      const tbody = document.getElementById("courses");
+      tbody.innerHTML = "";
+
+      catalog.forEach(c => {
+        const exists = registered.some(r => r.code === c.code);
+        tbody.innerHTML += `
+          <tr>
+            <td>${c.code}</td><td>${c.title}</td><td>${c.credits}</td>
+            <td><button onclick="enroll('${c.code}')" ${exists ? "disabled" : ""}>${exists ? "Registered" : "Enroll"}</button></td>
+          </tr>`;
+      });
+    }
+
+    function enroll(code) {
+      const course = catalog.find(c => c.code === code);
+      const total = registered.reduce((s, c) => s + c.credits, 0);
+      if (total + course.credits > 18) {
+        document.getElementById("msg").textContent = "Cannot exceed 18 credit hours!";
+        return;
+      }
+      registered.push({ ...course, score: null });
+      localStorage.setItem("student_courses", JSON.stringify(registered));
+      document.getElementById("msg").textContent = `Enrolled in ${course.code}.`;
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
