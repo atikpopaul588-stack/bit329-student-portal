@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - BIT 329 Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    input, button { width: 100%; padding: 0.7rem; margin: 0.5rem 0; border-radius: 6px; border: 1px solid #d1d5db; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+    .logout-btn { background: #dc2626; }
+    .hidden { display: none; }
+    .msg { font-weight: 600; color: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <h2>Portal Login</h2>
+      <input type="text" id="login-id" placeholder="Email or Index Number" required />
+      <input type="password" id="login-pass" placeholder="Password" required />
+      <button type="submit">Log In</button>
+    </form>
+
+    <div id="session-box" class="hidden">
+      <h2>Active Session</h2>
+      <p id="welcome-text"></p>
+      <button class="logout-btn" onclick="handleLogout()">Log Out</button>
+    </div>
+    <p id="msg" class="msg"></p>
+  </div>
+
+  <script>
+    function handleLogin(e) {
+      e.preventDefault();
+      const users = JSON.parse(localStorage.getItem("portal_users")) || [];
+      const id = document.getElementById("login-id").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass").value;
+
+      const user = users.find(u => (u.email.toLowerCase() === id || u.index.toLowerCase() === id) && u.password === pass);
+      if (!user) {
+        document.getElementById("msg").textContent = "Invalid credentials.";
+        return;
+      }
+
+      sessionStorage.setItem("active_user", JSON.stringify(user));
+      document.getElementById("login-form").classList.add("hidden");
+      document.getElementById("session-box").classList.remove("hidden");
+      document.getElementById("welcome-text").textContent = `Logged in as ${user.name} (${user.index})`;
+      document.getElementById("msg").textContent = "";
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("active_user");
+      document.getElementById("session-box").classList.add("hidden");
+      document.getElementById("login-form").classList.remove("hidden");
+      document.getElementById("login-form").reset();
+      document.getElementById("msg").textContent = "Logged out successfully.";
+    }
+  </script>
+</body>
+</html>
