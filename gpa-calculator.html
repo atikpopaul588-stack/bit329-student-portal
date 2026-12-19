@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GPA Calculator - BIT 329 Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; }
+    .gpa-box { background: #dcfce7; color: #166534; font-size: 2rem; font-weight: bold; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+    ul { text-align: left; color: #374151; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Cumulative GPA Summary</h2>
+    <div class="gpa-box">GPA: <span id="gpa-val">0.00</span></div>
+    <p><strong>Graded Credits Counted:</strong> <span id="credits-counted">0</span></p>
+    <ul id="breakdown"></ul>
+  </div>
+
+  <script>
+    const records = JSON.parse(localStorage.getItem("student_courses")) || [
+      { code: "BIT 329", credits: 3, score: 85 },
+      { code: "BIT 311", credits: 3, score: 74 },
+      { code: "BIT 315", credits: 3, score: null }
+    ];
+
+    function getPoints(score) {
+      if (score >= 80) return 4.0;
+      if (score >= 70) return 3.0;
+      if (score >= 60) return 2.0;
+      if (score >= 50) return 1.0;
+      return 0.0;
+    }
+
+    let totalPoints = 0, totalCredits = 0;
+    const list = document.getElementById("breakdown");
+
+    records.forEach(r => {
+      if (r.score !== null) {
+        const gp = getPoints(r.score);
+        totalPoints += gp * r.credits;
+        totalCredits += r.credits;
+        list.innerHTML += `<li>${r.code} (${r.credits} cr): Score ${r.score} &rarr; ${gp.toFixed(1)} GP</li>`;
+      } else {
+        list.innerHTML += `<li>${r.code} (${r.credits} cr): Pending (Excluded)</li>`;
+      }
+    });
+
+    document.getElementById("credits-counted").textContent = totalCredits;
+    document.getElementById("gpa-val").textContent = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : "0.00";
+  </script>
+</body>
+</html>
