@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>My Profile - BIT 329 Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+    .row { padding: 0.6rem 0; border-bottom: 1px solid #e5e7eb; }
+    strong { color: #1e3a8a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Student Profile</h2>
+    <div class="row"><strong>Full Name:</strong> <span id="p-name"></span></div>
+    <div class="row"><strong>Index Number:</strong> <span id="p-index"></span></div>
+    <div class="row"><strong>Email:</strong> <span id="p-email"></span></div>
+    <div class="row"><strong>Program:</strong> <span id="p-program"></span></div>
+  </div>
+
+  <script>
+    const user = JSON.parse(sessionStorage.getItem("active_user")) || {
+      name: "Paul Atikpo",
+      index: "05220001",
+      email: "paul@portal.edu",
+      program: "BSc Information Technology"
+    };
+
+    document.getElementById("p-name").textContent = user.name;
+    document.getElementById("p-index").textContent = user.index;
+    document.getElementById("p-email").textContent = user.email;
+    document.getElementById("p-program").textContent = user.program;
+  </script>
+</body>
+</html>
